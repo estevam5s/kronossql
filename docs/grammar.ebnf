@@ -1,0 +1,311 @@
+(* KronosSQL Grammar Definition - EBNF *)
+(* Version 1.0.0 *)
+
+kronos_sql_statement = statement_list ;
+
+statement_list = statement , { ";" , statement } ;
+
+statement = select_statement
+          | insert_statement  
+          | update_statement
+          | delete_statement
+          | create_statement
+          | drop_statement
+          | alter_statement
+          | transaction_statement
+          | admin_statement
+          | security_statement ;
+
+(* SELECT Statement *)
+select_statement = "SELECT" , [ "DISTINCT" ] , select_list ,
+                   "FROM" , table_reference_list ,
+                   [ "WHERE" , condition ] ,
+                   [ "GROUP" , "BY" , expression_list ] ,
+                   [ "HAVING" , condition ] ,
+                   [ "WINDOW" , window_specification ] ,
+                   [ order_by_clause ] ,
+                   [ limit_clause ] ;
+
+select_list = "*" | select_item , { "," , select_item } ;
+
+select_item = expression , [ "AS" , identifier ] ;
+
+(* INSERT Statement *)
+insert_statement = "INSERT" , "INTO" , table_name ,
+                   [ "(" , column_list , ")" ] ,
+                   ( values_clause | select_statement ) ,
+                   [ "ON" , "CONFLICT" , upsert_clause ] ;
+
+values_clause = "VALUES" , "(" , expression_list , ")" ,
+                { "," , "(" , expression_list , ")" } ;
+
+upsert_clause = "DO" , "NOTHING" |
+                "DO" , "UPDATE" , "SET" , assignment_list ;
+
+(* UPDATE Statement *)
+update_statement = "UPDATE" , table_name ,
+                   "SET" , assignment_list ,
+                   [ "WHERE" , condition ] ;
+
+assignment_list = assignment , { "," , assignment } ;
+assignment = column_name , "=" , expression ;
+
+(* DELETE Statement *)
+delete_statement = "DELETE" , "FROM" , table_name ,
+                   [ "WHERE" , condition ] ;
+
+(* CREATE Statements *)
+create_statement = create_table_statement
+                 | create_index_statement  
+                 | create_view_statement
+                 | create_materialized_view_statement
+                 | create_function_statement
+                 | create_user_statement
+                 | create_role_statement ;
+
+create_table_statement = "CREATE" , "TABLE" , table_name ,
+                         "(" , column_definition_list , ")" ,
+                         [ table_options ] ;
+
+column_definition_list = column_definition , { "," , column_definition } ;
+
+column_definition = column_name , data_type ,
+                    { column_constraint } ;
+
+data_type = "INTEGER" | "BIGINT" | "SMALLINT" | "TINYINT" |
+            "DECIMAL" , "(" , number , [ "," , number ] , ")" |
+            "FLOAT" | "DOUBLE" |
+            "VARCHAR" , "(" , number , ")" |
+            "CHAR" , "(" , number , ")" |
+            "TEXT" | "BLOB" |
+            "DATE" | "TIME" | "TIMESTAMP" | "DATETIME" |
+            "BOOLEAN" | "BOOL" |
+            "JSON" | "JSONB" |
+            "UUID" |
+            "GEOMETRY" | "POINT" | "POLYGON" |
+            "BINARY" , "(" , number , ")" |
+            "VARBINARY" , "(" , number , ")" ;
+
+column_constraint = "NOT" , "NULL" |
+                    "NULL" |
+                    "DEFAULT" , expression |
+                    "PRIMARY" , "KEY" |
+                    "UNIQUE" |
+                    "CHECK" , "(" , condition , ")" |
+                    "REFERENCES" , table_name , [ "(" , column_name , ")" ] |
+                    "AUTO_INCREMENT" |
+                    "GENERATED" , "ALWAYS" , "AS" , "(" , expression , ")" |
+                    "ENCRYPTED" ;
+
+table_options = table_option , { "," , table_option } ;
+
+table_option = "STORAGE_ENGINE" , "=" , storage_engine |
+               "PARTITION_BY" , partition_method |
+               "SHARD_KEY" , "(" , column_list , ")" |
+               "TTL_SECONDS" , "=" , number |
+               "COMPRESSION" , "=" , compression_type |
+               "ENCRYPTION_KEY" , "=" , string_literal ;
+
+storage_engine = "ROWSTORE" | "COLUMNSTORE" | "HYBRID" | "MEMORY_ONLY" ;
+
+partition_method = "HASH" , "(" , expression , ")" , "PARTITIONS" , number |
+                   "RANGE" , "(" , expression , ")" |
+                   "LIST" , "(" , expression , ")" ;
+
+compression_type = "NONE" | "GZIP" | "LZ4" | "SNAPPY" | "ZSTD" ;
+
+(* CREATE INDEX *)
+create_index_statement = "CREATE" , [ "UNIQUE" ] , "INDEX" , index_name ,
+                         "ON" , table_name ,
+                         [ "USING" , index_method ] ,
+                         "(" , index_column_list , ")" ;
+
+index_method = "BTREE" | "GIN" | "GIST" | "COLUMNSTORE" | "SPATIAL" ;
+
+index_column_list = index_column , { "," , index_column } ;
+
+index_column = column_name , [ "ASC" | "DESC" ] |
+               "(" , expression , ")" ;
+
+(* CREATE VIEW *)
+create_view_statement = "CREATE" , "VIEW" , view_name , "AS" , select_statement ;
+
+create_materialized_view_statement = "CREATE" , "MATERIALIZED" , "VIEW" , view_name , "AS" , select_statement ,
+                                     [ "REFRESH" , "EVERY" , interval_expression ] ;
+
+(* Transaction Statements *)
+transaction_statement = begin_statement | commit_statement | rollback_statement | savepoint_statement ;
+
+begin_statement = "BEGIN" , [ "TRANSACTION" ] ,
+                  [ "ISOLATION" , "LEVEL" , isolation_level ] ;
+
+isolation_level = "READ" , "UNCOMMITTED" |
+                  "READ" , "COMMITTED" |
+                  "REPEATABLE" , "READ" |
+                  "SERIALIZABLE" |
+                  "LINEARIZABLE" ;
+
+commit_statement = "COMMIT" , [ "TRANSACTION" ] ;
+
+rollback_statement = "ROLLBACK" , [ "TRANSACTION" ] , [ "TO" , savepoint_name ] ;
+
+savepoint_statement = "SAVEPOINT" , savepoint_name ;
+
+(* Administrative Statements *)
+admin_statement = vacuum_statement
+                | analyze_statement  
+                | optimize_statement
+                | explain_statement
+                | backup_statement
+                | restore_statement
+                | checkpoint_statement ;
+
+vacuum_statement = "VACUUM" , [ "FULL" ] , [ table_name ] ;
+
+analyze_statement = "ANALYZE" , "TABLE" , table_name ;
+
+optimize_statement = "OPTIMIZE" , "TABLE" , table_name ;
+
+explain_statement = "EXPLAIN" , [ "ANALYZE" ] , [ "PLAN" , "FOR" ] , statement ;
+
+backup_statement = "BACKUP" , "DATABASE" , database_name , "TO" , string_literal ;
+
+restore_statement = "RESTORE" , "DATABASE" , database_name , "FROM" , string_literal ;
+
+checkpoint_statement = "CHECKPOINT" ;
+
+(* Security Statements *)
+security_statement = grant_statement | revoke_statement | create_user_statement | create_role_statement ;
+
+grant_statement = "GRANT" , privilege_list , "ON" , object_name , "TO" , grantee_list ;
+
+revoke_statement = "REVOKE" , privilege_list , "ON" , object_name , "FROM" , grantee_list ;
+
+privilege_list = privilege , { "," , privilege } ;
+
+privilege = "SELECT" | "INSERT" | "UPDATE" | "DELETE" | "CREATE" | "DROP" | "ALTER" | "ALL" , "PRIVILEGES" ;
+
+create_user_statement = "CREATE" , "USER" , user_spec , "IDENTIFIED" , "BY" , string_literal ;
+
+create_role_statement = "CREATE" , "ROLE" , role_name ;
+
+(* Expressions *)
+expression = or_expression ;
+
+or_expression = and_expression , { "OR" , and_expression } ;
+
+and_expression = not_expression , { "AND" , not_expression } ;
+
+not_expression = [ "NOT" ] , comparison_expression ;
+
+comparison_expression = additive_expression , 
+                        [ comparison_operator , additive_expression ] ;
+
+comparison_operator = "=" | "!=" | "<>" | "<" | "<=" | ">" | ">=" | 
+                      "LIKE" | "ILIKE" | "IN" | "NOT" , "IN" |
+                      "IS" , [ "NOT" ] , "NULL" |
+                      "BETWEEN" | "NOT" , "BETWEEN" ;
+
+additive_expression = multiplicative_expression ,
+                      { ( "+" | "-" ) , multiplicative_expression } ;
+
+multiplicative_expression = unary_expression ,
+                            { ( "*" | "/" | "%" ) , unary_expression } ;
+
+unary_expression = [ "+" | "-" ] , primary_expression ;
+
+primary_expression = literal
+                   | column_reference
+                   | function_call
+                   | case_expression
+                   | window_function
+                   | json_expression
+                   | "(" , expression , ")"
+                   | subquery ;
+
+(* Literals *)
+literal = number | string_literal | boolean_literal | null_literal | uuid_literal ;
+
+number = integer | decimal ;
+integer = digit , { digit } ;
+decimal = integer , "." , integer ;
+boolean_literal = "TRUE" | "FALSE" ;
+null_literal = "NULL" ;
+string_literal = "'" , { character } , "'" ;
+uuid_literal = "UUID" , "(" , string_literal , ")" ;
+
+(* JSON Expressions *)
+json_expression = json_extract | json_contains | json_keys ;
+
+json_extract = column_reference , "->" , json_path |
+               column_reference , "->>" , json_path ;
+
+json_path = string_literal | "$." , json_path_element , { "." , json_path_element } ;
+
+json_contains = "JSON_CONTAINS" , "(" , expression , "," , expression , ")" ;
+
+json_keys = "JSON_KEYS" , "(" , expression , ")" ;
+
+(* Window Functions *)
+window_function = aggregate_function , "OVER" , window_specification ;
+
+window_specification = "(" , [ "PARTITION" , "BY" , expression_list ] ,
+                        [ "ORDER" , "BY" , order_list ] ,
+                        [ frame_clause ] , ")" ;
+
+frame_clause = ( "ROWS" | "RANGE" ) , frame_bound ;
+
+frame_bound = "UNBOUNDED" , "PRECEDING" |
+              number , "PRECEDING" |
+              "CURRENT" , "ROW" |
+              number , "FOLLOWING" |
+              "UNBOUNDED" , "FOLLOWING" ;
+
+(* Common Elements *)
+table_reference_list = table_reference , { "," , table_reference } ;
+
+table_reference = table_name , [ "AS" ] , [ table_alias ] |
+                  "(" , select_statement , ")" , [ "AS" ] , table_alias |
+                  table_reference , join_clause , table_reference ;
+
+join_clause = [ join_type ] , "JOIN" , [ "ON" , condition ] ;
+
+join_type = "INNER" | "LEFT" | "RIGHT" | "FULL" | "CROSS" ;
+
+order_by_clause = "ORDER" , "BY" , order_list ;
+
+order_list = order_item , { "," , order_item } ;
+
+order_item = expression , [ "ASC" | "DESC" ] , [ "NULLS" , ( "FIRST" | "LAST" ) ] ;
+
+limit_clause = "LIMIT" , number , [ "OFFSET" , number ] ;
+
+condition = expression ;
+
+expression_list = expression , { "," , expression } ;
+
+column_list = column_name , { "," , column_name } ;
+
+(* Identifiers *)
+identifier = letter , { letter | digit | "_" } ;
+table_name = identifier ;
+column_name = identifier ;
+index_name = identifier ;
+view_name = identifier ;
+database_name = identifier ;
+user_spec = identifier ;
+role_name = identifier ;
+savepoint_name = identifier ;
+table_alias = identifier ;
+
+(* Basic Elements *)
+letter = "A" | "B" | "C" | "D" | "E" | "F" | "G" | "H" | "I" | "J" | "K" | "L" | "M" |
+         "N" | "O" | "P" | "Q" | "R" | "S" | "T" | "U" | "V" | "W" | "X" | "Y" | "Z" |
+         "a" | "b" | "c" | "d" | "e" | "f" | "g" | "h" | "i" | "j" | "k" | "l" | "m" |
+         "n" | "o" | "p" | "q" | "r" | "s" | "t" | "u" | "v" | "w" | "x" | "y" | "z" ;
+
+digit = "0" | "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" ;
+
+character = letter | digit | " " | "!" | "@" | "#" | "$" | "%" | "^" | "&" | "*" |
+            "(" | ")" | "-" | "_" | "+" | "=" | "{" | "}" | "[" | "]" | "|" | "\" |
+            ":" | ";" | """ | "<" | ">" | "," | "." | "?" | "/" | "~" | "`" ;
