@@ -1,15 +1,76 @@
 <div align="center">
 
-  <img src="public/Kronos.png" alt="🌌 Linguagem de Programação Quasar" width="300" height="300">
+<img src="public/Kronos.png" alt="Logo: KronosSQL" width="120" />
 
-  > Um banco de dados SQL moderno e distribuído com MVCC, TTL, Sharding e recursos avançados de análise
+# KronosSQL: banco de dados SQL em Node.js
 
-  [![Versão](https://img.shields.io/badge/vers%C3%A3o-1.0.0-blue.svg)](https://github.com/kronosql/kronosql)
-  [![Licença](https://img.shields.io/badge/licen%C3%A7a-MIT-green.svg)](LICENSE)
-  [![Node.js](https://img.shields.io/badge/node.js-%3E%3D18.0.0-brightgreen.svg)](https://nodejs.org/)
-  [![Testes](https://img.shields.io/badge/testes-funcionais-brightgreen.svg)](#testes)
+**Um motor SQL escrito do zero em JavaScript, com lexer, parser, executor, armazenamento com WAL e linha de comando.**
+
+Projeto de estudo de como um banco funciona por dentro: transações com MVCC, expiração automática de linhas (TTL) e uma gramática própria. Sharding e particionamento já são lidos pela gramática, mas ainda não distribuem dados.
+
+🔗 **Especificação:** [docs/SPEC.md](docs/SPEC.md) · **Gramática:** [docs/grammar.ebnf](docs/grammar.ebnf)
+
+> 🤝 **Vai continuar o projeto (você ou outro agente/dev)?** Confira a tabela de situação em **Testes e validação** antes de usar um recurso: parte da sintaxe é reconhecida pelo parser e ainda não é executada (por exemplo `UPDATE`, `DELETE`, `SHARD_KEY` e `PARTITION_BY`).
+
+<br/>
+
+![Node.js 18+](https://img.shields.io/badge/Node.js_18%2B-339933?style=for-the-badge&logo=nodedotjs&logoColor=white)
+![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)
+![SQL](https://img.shields.io/badge/SQL-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)
+![MVCC](https://img.shields.io/badge/MVCC-4B5563?style=for-the-badge&logoColor=white)
+![WAL](https://img.shields.io/badge/WAL-4B5563?style=for-the-badge&logoColor=white)
 
 </div>
+
+---
+
+## 📑 Sumário
+
+1. [O que é](#-o-que-é)
+2. [É um SaaS ou Micro-SaaS?](#-é-um-saas-ou-micro-saas)
+3. [Visão geral em números](#-visão-geral-em-números)
+4. [Visão Geral](#-visão-geral)
+5. [Arquitetura do Sistema](#-arquitetura-do-sistema)
+6. [Início Rápido](#-início-rápido)
+7. [Exemplos de Sintaxe SQL](#-exemplos-de-sintaxe-sql)
+8. [Opções de Configuração](#-opções-de-configuração)
+9. [Testes e Validação](#-testes-e-validação)
+10. [Benchmarks de Performance](#-benchmarks-de-performance)
+11. [Recursos de Segurança (Planejado)](#-recursos-de-segurança-planejado)
+12. [Roadmap de Desenvolvimento](#-roadmap-de-desenvolvimento)
+13. [Exemplos Práticos de Uso](#-exemplos-práticos-de-uso)
+14. [Resolução de Problemas](#-resolução-de-problemas)
+15. [Como Contribuir](#-como-contribuir)
+16. [Suporte e Comunidade](#-suporte-e-comunidade)
+17. [Agradecimentos](#-agradecimentos)
+18. [Arquivos de Documentação](#-arquivos-de-documentação)
+19. [Estrutura de pastas](#-estrutura-de-pastas)
+20. [Perguntas frequentes](#-perguntas-frequentes)
+21. [Licença](#-licença)
+
+---
+
+## 🎯 O que é
+
+KronosSQL: motor de banco de dados SQL escrito do zero em Node.js, com lexer, parser, executor, armazenamento com WAL, MVCC, TTL e CLI interativo. Projeto de estudo; UPDATE, DELETE e sharding ainda não executam.
+
+---
+
+## 🏷 É um SaaS ou Micro-SaaS?
+
+Projeto técnico e educacional. Não é um serviço e não deve guardar dados de produção.
+
+---
+
+## 📊 Visão geral em números
+
+| Item | Quantidade |
+|---|---|
+| Arquivos no repositório | 21 |
+| Linhas de código | 4.096 |
+| Linguagens principais | JavaScript, SQL |
+
+Contagem de 25/12/2026, sem dependências nem arquivos gerados pela instalação.
 
 ---
 
@@ -25,7 +86,9 @@ O **KronosSQL** é um sistema de banco de dados SQL de nova geração, projetado
 - **⚡ Alta Performance** com engines de armazenamento otimizadas
 - **💾 Persistência de Dados** com WAL (Write-Ahead Logging)
 
-## 🏗️ Arquitetura do Sistema
+---
+
+## 🏗 Arquitetura do Sistema
 
 ### Componentes Principais
 
@@ -35,7 +98,7 @@ O **KronosSQL** é um sistema de banco de dados SQL de nova geração, projetado
 ├─────────────────────────────────────────────────────────────────┤
 │  📝 Parser SQL & AST   │  🔍 Otimizador    │  ⚡ Executor       │
 ├─────────────────────────────────────────────────────────────────┤
-│  🗃️  Engines Storage   │  📊 Gerenc. Índice │  🔄 MVCC          │
+│  🗃  Engines Storage   │  📊 Gerenc. Índice │  🔄 MVCC          │
 │  • Rowstore            │  • B+ Tree         │  • Snapshots      │
 │  • Columnstore         │  • Hash            │  • WAL Recovery   │
 │  • Híbrido             │  • Espacial        │  • Durabilidade   │
@@ -72,7 +135,7 @@ npm install
 node cli/kronos-cli.js
 ```
 
-### ▶️ Executando o KronosSQL
+### ▶ Executando o KronosSQL
 
 #### 1. CLI Interativo
 ```bash
@@ -99,7 +162,7 @@ echo "CREATE TABLE teste (id INTEGER); INSERT INTO teste VALUES (1);" | node cli
 
 ## 📝 Exemplos de Sintaxe SQL
 
-### 🏗️ Operações DDL (Definição de Dados)
+### 🏗 Operações DDL (Definição de Dados)
 
 #### Criação de Tabelas Básicas
 ```sql
@@ -194,7 +257,7 @@ SELECT * FROM usuarios WHERE idade > 25;
 SELECT * FROM produtos WHERE preco BETWEEN 1000 AND 5000;
 ```
 
-### 🛠️ Comandos Meta (Totalmente Funcionais)
+### 🛠 Comandos Meta (Totalmente Funcionais)
 
 ```sql
 -- Listar todas as tabelas
@@ -222,9 +285,9 @@ SELECT * FROM produtos WHERE preco BETWEEN 1000 AND 5000;
 
 ---
 
-## 🎛️ Opções de Configuração
+## 🎛 Opções de Configuração
 
-### 🗄️ Engines de Armazenamento
+### 🗄 Engines de Armazenamento
 
 | Engine | Caso de Uso | Características |
 |--------|-------------|----------------|
@@ -250,7 +313,7 @@ PARTITION_BY LIST(regiao);
 
 ## 🧪 Testes e Validação
 
-### 🏃‍♂️ Executando Testes
+### 🏃‍♂ Executando Testes
 
 ```bash
 # Executar testes básicos
@@ -270,7 +333,7 @@ node cli/kronos-cli.js < test_kronos_comprehensive.sql
 - **✅ Testes de Storage**: Gerenciamento de páginas, WAL e recuperação
 - **✅ Testes de Executor**: Execução de queries e resultados
 - **✅ Testes de Integração**: Fluxos de trabalho end-to-end
-- **⚠️ Testes de Performance**: Benchmarks de throughput e latência (planejado)
+- **⚠ Testes de Performance**: Benchmarks de throughput e latência (planejado)
 
 ### 📊 Funcionalidades Testadas e Aprovadas
 
@@ -284,8 +347,8 @@ node cli/kronos-cli.js < test_kronos_comprehensive.sql
 | PARTITION_BY HASH | ✅ Funcionando | Particionamento inteligente |
 | Meta-comandos | ✅ Funcionando | .tables, .schema, .stats, etc. |
 | WAL Recovery | ✅ Funcionando | Recuperação após falhas |
-| SELECT | ⚠️ Em desenvolvimento | Problemas com referência de tabela |
-| UPDATE/DELETE | ⚠️ Planejado | Parser implementado, execução pendente |
+| SELECT | ⚠ Em desenvolvimento | Problemas com referência de tabela |
+| UPDATE/DELETE | ⚠ Planejado | Parser implementado, execução pendente |
 
 ---
 
@@ -333,7 +396,7 @@ CREATE USER 'joao'@'localhost' IDENTIFIED BY 'senha_segura';
 GRANT analista TO 'joao'@'localhost';
 ```
 
-### 🛡️ Segurança a Nível de Linha
+### 🛡 Segurança a Nível de Linha
 
 ```sql
 -- Habilitar segurança a nível de linha (futuro)
@@ -358,7 +421,7 @@ CREATE TABLE dados_sensiveis (
 
 ---
 
-## 🛣️ Roadmap de Desenvolvimento
+## 🛣 Roadmap de Desenvolvimento
 
 ### ✅ Versão 1.0 (Atual - PoC Funcional)
 - [x] Parser SQL básico e executor
@@ -501,7 +564,7 @@ INSERT INTO cache_sessoes VALUES ('sess_abc123', 1, '{"tema":"escuro","idioma":"
 
 ## 🔧 Resolução de Problemas
 
-### ⚠️ Problemas Comuns e Soluções
+### ⚠ Problemas Comuns e Soluções
 
 #### 1. "Parse error: Expected KEYWORD, got IDENTIFIER"
 **Causa:** Palavra-chave SQL não reconhecida pelo lexer  
@@ -554,9 +617,9 @@ rm -rf kronos-data/
 
 ## 🤝 Como Contribuir
 
-Contribuições são bem-vindas! Veja nosso [Guia de Contribuição](CONTRIBUTING.md) para detalhes.
+Contribuições são bem-vindas! Veja nosso Guia de Contribuição para detalhes.
 
-### 🛠️ Configuração de Desenvolvimento
+### 🛠 Configuração de Desenvolvimento
 
 ```bash
 # Fork e clone
@@ -583,15 +646,9 @@ npm run dev
 
 ---
 
-## 📄 Licença
+## 🙋‍♂ Suporte e Comunidade
 
-O KronosSQL é distribuído sob a [Licença MIT](LICENSE).
-
----
-
-## 🙋‍♂️ Suporte e Comunidade
-
-- **📖 Documentação Completa**: [doc.md](doc.md)
+- **📖 Documentação Completa**: [doc.md](docs/doc.md)
 - **🐛 Reportar Issues**: [GitHub Issues](https://github.com/seu-usuario/kronos-sql/issues)
 - **💬 Discussões**: [GitHub Discussions](https://github.com/seu-usuario/kronos-sql/discussions)
 - **📧 Email de Suporte**: suporte@kronossql.com.br
@@ -613,14 +670,14 @@ O KronosSQL é inspirado por:
 
 ## 📚 Arquivos de Documentação
 
-- **[doc.md](doc.md)** - Documentação completa e guias de uso
-- **[test_kronos_final_working.sql](test_kronos_final_working.sql)** - Exemplos funcionais testados
-- **[test_kronos_comprehensive.sql](test_kronos_comprehensive.sql)** - Suite de testes abrangente
-- **[CONTRIBUTING.md](CONTRIBUTING.md)** - Guia para contribuidores
+- **[doc.md](docs/doc.md)** - Documentação completa e guias de uso
+- **[test_kronos_final_working.sql](examples/test_kronos_final_working.sql)** - Exemplos funcionais testados
+- **[test_kronos_comprehensive.sql](examples/test_kronos_comprehensive.sql)** - Suite de testes abrangente
+- **CONTRIBUTING.md** - Guia para contribuidores
 
 ---
 
-**Construído com ❤️ pela equipe KronosSQL para a próxima geração de aplicações de dados.**
+**Construído com ❤ pela equipe KronosSQL para a próxima geração de aplicações de dados.**
 
 ```sql
 -- Teste o KronosSQL agora!
@@ -636,3 +693,41 @@ node cli/kronos-cli.js
 ---
 
 *KronosSQL - O futuro dos bancos de dados SQL distribuídos em português! 🇧🇷*
+
+---
+
+## 📁 Estrutura de pastas
+
+```text
+src/lexer/     transforma o texto em símbolos
+src/parser/    monta a árvore do comando
+src/executor/  executa a árvore
+src/storage/   grava em disco, com WAL
+cli/           linha de comando
+examples/      arquivos .sql de exemplo e de teste
+docs/          especificação e gramática
+```
+
+---
+
+## ❓ Perguntas frequentes
+
+**Posso usar em produção?**
+Não. É um projeto de estudo e parte dos comandos ainda não executa.
+
+**Onde ficam os dados?**
+Em `kronos-data/`: o arquivo de dados e o registro de escrita (WAL).
+
+---
+
+## 📄 Licença
+
+MIT, conforme declarado no projeto.
+
+---
+
+<div align="center">
+
+Feito por [Estevam Souza](https://www.estevamsouza.com.br)
+
+</div>
